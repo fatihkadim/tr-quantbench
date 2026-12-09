@@ -19,6 +19,7 @@ models/
 data/flores/raw/
 data/flores/processed/
 data/probes/raw/
+data/calibration/raw/
 data/human_eval/key.json
 
 # Yerel çıktılar ve gizli bilgiler

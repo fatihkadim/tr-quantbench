@@ -6,6 +6,15 @@ calibration:
   seq_len: 512
   seeds: [0, 1, 2]
   langs: [en, tr, mix]  # mix = %50 TR + %50 EN
+  source:                # Vikipedi 2023-11-01 dökümü (CC BY-SA 3.0 + GFDL)
+    repo: wikimedia/wikipedia
+    revision: b04c8d1ceb2f5cd4588862100d08de323dccfbaa
+    files:
+      tr: [20231101.tr/train-00000-of-00002.parquet, 20231101.tr/train-00001-of-00002.parquet]
+      en: [20231101.en/train-00000-of-00041.parquet]
+  min_paragraph_chars: 200  # daha kısa satırlar (başlık, liste) alınmaz
+  min_sample_chars: 3000    # iki tokenizer'da da >= seq_len token için
+  min_overlap_chars: 30     # bu uzunluktaki normalleştirilmiş FLORES cümleleri örtüşme sayılır
 
 arms:
   fp16:
@@ -25,19 +34,34 @@ arms:
     double_quant: true   # sabit tutulur
     compute_dtype: bfloat16
     where: local
+  fp16_colab:
+    method: none
+    bits: 16
+    where: colab  # GPTQ/AWQ kollarının referansı: aynı GPU'da ölçülmüş BF16 (DECISIONS.md)
   gptq_w4:
     method: gptq
     bits: 4
     group_size: 128
     calibrated: true
-    package: TBD  # seçim ve gerekçe DECISIONS.md'de
+    package: gptqmodel==7.6.0  # seçim ve gerekçe DECISIONS.md'de
+    sym: true
+    desc_act: false
+    act_group_aware: false  # GPTQModel eklentisi (GAR) kapalı: özgün GPTQ
+    damp_percent: 0.01      # özgün GPTQ / AutoGPTQ değeri
+    true_sequential: true
+    backend: gptq_torch     # değerlendirme çekirdeği: BF16'ya açıp standart matmul
+    reference: fp16_colab
     where: colab
   awq_w4:
     method: awq
     bits: 4
     group_size: 128
     calibrated: true
-    package: TBD  # seçim ve gerekçe DECISIONS.md'de
+    package: gptqmodel==7.6.0
+    sym: false              # sıfır noktalı (zero_point), özgün AWQ varsayılanı
+    format: gemm
+    backend: awq_torch      # BF16 destekli; transformers'ın AWQ yükleyicisi FP16'ya zorlar
+    reference: fp16_colab
     where: colab
 
 # Ayrı iz, HF sonuçlarıyla aynı tabloda raporlanmaz.

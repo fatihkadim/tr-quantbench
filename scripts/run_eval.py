@@ -8,6 +8,11 @@ Görevler:
 
 Örnek:
     uv run python -m scripts.run_eval --model qwen2.5-1.5b --arm bnb_nf4 --task tr_pairs --limit 10
+    uv run python -m scripts.run_eval --model qwen2.5-1.5b --arm gptq_w4 --calib tr --seed 0 \\
+        --quant-dir QUANT/qwen2.5-1.5b__gptq_w4_tr_s0 --task flores_bpb
+
+Kalibrasyonlu kollar (`gptq_w4`, `awq_w4`) `scripts/quantize.py` ile üretilmiş bir kontrol noktası
+ister; sonuç dosyası adı `{model}__{kol}_{kalibrasyon}_s{tohum}__{görev}` biçimindedir.
 """
 
 from __future__ import annotations
@@ -18,9 +23,10 @@ import time
 from pathlib import Path
 
 from src.data.tr_minimal_pairs import generate_prototype, read_roots
+from src.eval.arms import arm_label
 from src.eval.bpb import bpb, corpus_bpb
 from src.eval.minimal_pairs import accuracy, score_pairs
-from src.eval.models import load, quantization_summary
+from src.eval.models import linear_summary, load, quantization_summary
 from src.eval.nll import score_texts
 from src.utils.env_info import collect
 from src.utils.io import read_jsonl, read_yaml, write_jsonl
@@ -77,17 +83,30 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int)
     ap.add_argument("--out-suffix", default="",
                     help="çıktı adına ek (ör. tekrar üretilebilirlik denetimi için '__rerun')")
+    ap.add_argument("--calib", choices=["en", "tr", "mix"], help="kalibrasyonlu kollar için")
+    ap.add_argument("--seed", type=int, help="kalibrasyon tohumu")
+    ap.add_argument("--quant-dir", help="nicemlenmiş kontrol noktası (scripts/quantize.py çıktısı)")
     args = ap.parse_args()
 
     models_cfg, arms_cfg, eval_cfg = (read_yaml(p) for p in CONFIGS)
     model_cfg = models_cfg["models"][args.model]
+    arm_cfg = arms_cfg["arms"][args.arm]
+    if arm_cfg.get("calibrated") and (args.calib is None or args.seed is None
+                                      or args.quant_dir is None):
+        ap.error(f"{args.arm} için --calib, --seed ve --quant-dir gerekli")
+    label = arm_label(args.arm, args.calib, args.seed)
+    quant_meta = None
+    if args.quant_dir:
+        quant_meta = json.loads((Path(args.quant_dir) / "quant_meta.json").read_text("utf-8"))
+        if (quant_meta["model_rev"], quant_meta["label"]) != (model_cfg["revision"], label):
+            raise ValueError(f"Kontrol noktası bu çalıştırmaya ait değil: {quant_meta['label']}")
     set_seed(eval_cfg["seed"])
     batch_size = args.batch_size or eval_cfg["batch_size"]
 
     import torch
 
     t0 = time.time()
-    model, tok = load(model_cfg, args.arm, arms_cfg)
+    model, tok = load(model_cfg, args.arm, arms_cfg, quant_dir=args.quant_dir)
     load_seconds = time.time() - t0
     torch.cuda.synchronize()
     t1 = time.time()
@@ -110,21 +129,25 @@ def main() -> None:
     torch.cuda.synchronize()
     eval_seconds = time.time() - t1
 
-    arm_cfg = arms_cfg["arms"][args.arm]
     env = collect(config_paths=CONFIGS, data_paths=data_paths)
     short_env = {"torch": env["packages"]["torch"], "transformers": env["packages"]["transformers"],
                  "bitsandbytes": env["packages"]["bitsandbytes"], "cuda": env["gpu"].get("cuda")}
+    if quant_meta:
+        short_env["gptqmodel"] = env["packages"]["gptqmodel"]
     common = {"model_id": model_cfg["hf_id"], "model_rev": model_cfg["revision"], "arm": args.arm,
-              "calib": None, "seed": None}
+              "calib": args.calib, "seed": args.seed}
     rows = [{**common, **r, "env": short_env} for r in rows]
 
     suffix = (f"__smoke{args.limit}" if args.limit else "") + args.out_suffix
-    stem = f"{args.model}__{args.arm}__{args.task}{suffix}"
+    stem = f"{args.model}__{label}__{args.task}{suffix}"
     out = Path(eval_cfg["paths"]["results_raw"]) / f"{stem}.jsonl"
     write_jsonl(out, rows)
-    quant = quantization_summary(model) if arm_cfg["method"] == "bitsandbytes" else None
-    if quant:
+    quant = None
+    if arm_cfg["method"] == "bitsandbytes":
+        quant = quantization_summary(model)
         quant["n_linear_unquantized"] = len(quant["linear_unquantized"])
+    elif quant_meta:
+        quant = {**linear_summary(model), "quant_meta": quant_meta}
     meta = {"args": vars(args), "batch_size": batch_size, "arm_config": arm_cfg,
             "reference_dtype": arms_cfg["reference_dtype"], "quantization": quant,
             "summary": summary,

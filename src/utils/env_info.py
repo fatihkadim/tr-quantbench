@@ -14,6 +14,8 @@ TRACKED_PACKAGES = (
     "transformers",
     "accelerate",
     "bitsandbytes",
+    "gptqmodel",
+    "optimum",
     "datasets",
     "huggingface-hub",
     "numpy",
@@ -58,10 +60,26 @@ def file_sha256(path: str | Path) -> str:
     return h.hexdigest()
 
 
+def git_state() -> dict:
+    """Kodun sürümü: commit kimliği ve kaydedilmemiş değişiklik olup olmadığı (git yoksa None)."""
+    import subprocess
+
+    def run(*cmd: str) -> str | None:
+        try:
+            return subprocess.run(["git", *cmd], capture_output=True, text=True, check=True,
+                                  encoding="utf-8").stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            return None
+
+    status = run("status", "--porcelain", "--untracked-files=no")
+    return {"commit": run("rev-parse", "HEAD"), "dirty": None if status is None else bool(status)}
+
+
 def collect(config_paths: list[str | Path] = (), data_paths: list[str | Path] = ()) -> dict:
     return {
         "python": sys.version.split()[0],
         "platform": platform.platform(),
+        "git": git_state(),
         "packages": package_versions(),
         "gpu": gpu_info(),
         "config_sha256": {Path(p).as_posix(): file_sha256(p) for p in config_paths},

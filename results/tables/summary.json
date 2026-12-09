@@ -4,7 +4,7 @@
     "seed": 0,
     "ci": 0.95
   },
-  "reference_arm": "fp16",
+  "default_reference_arm": "fp16",
   "sources": {
     "results/raw/llama-3.2-1b__bnb_int8__en_pairs.jsonl": "0381ad83f2e55c7b954269b8bcdac1eb009328700c923f2774ced1689a99eea7",
     "results/raw/llama-3.2-1b__bnb_int8__flores_bpb.jsonl": "d2173cb17612a7d4ee5e7f4cf3cebfa5e8ad32d73a53a6ab05c7a4fd273f25e0",
@@ -29,6 +29,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__fp16__flores_bpb.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__flores_bpb.jsonl",
       "n": 1012,
@@ -71,6 +72,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_int8__flores_bpb.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__flores_bpb.jsonl",
       "n": 1012,
@@ -113,6 +115,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_nf4__flores_bpb.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__flores_bpb.jsonl",
       "n": 1012,
@@ -155,6 +158,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__fp16__flores_bpb.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__flores_bpb.jsonl",
       "n": 1012,
@@ -197,6 +201,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_int8__flores_bpb.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__flores_bpb.jsonl",
       "n": 1012,
@@ -239,6 +244,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_nf4__flores_bpb.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__flores_bpb.jsonl",
       "n": 1012,
@@ -283,6 +289,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -307,6 +314,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -331,6 +339,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -355,6 +364,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -379,6 +389,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -403,6 +414,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -427,6 +439,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -451,6 +464,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -475,6 +489,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -499,6 +514,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -523,6 +539,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -547,6 +564,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -571,6 +589,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -595,6 +614,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -619,6 +639,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -643,6 +664,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__fp16__en_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__en_pairs.jsonl",
       "task": "en_pairs",
@@ -667,6 +689,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_int8__en_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__en_pairs.jsonl",
       "task": "en_pairs",
@@ -691,6 +714,7 @@
     {
       "model": "llama-3.2-1b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/llama-3.2-1b__bnb_nf4__en_pairs.jsonl",
       "reference": "results/raw/llama-3.2-1b__fp16__en_pairs.jsonl",
       "task": "en_pairs",
@@ -715,6 +739,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -739,6 +764,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -763,6 +789,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -787,6 +814,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -811,6 +839,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -835,6 +864,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -859,6 +889,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -883,6 +914,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -907,6 +939,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -931,6 +964,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_int8__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -955,6 +989,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -979,6 +1014,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -1003,6 +1039,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -1027,6 +1064,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -1051,6 +1089,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_nf4__tr_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__tr_pairs.jsonl",
       "task": "tr_pairs",
@@ -1075,6 +1114,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "fp16",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__fp16__en_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__en_pairs.jsonl",
       "task": "en_pairs",
@@ -1099,6 +1139,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_int8",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_int8__en_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__en_pairs.jsonl",
       "task": "en_pairs",
@@ -1123,6 +1164,7 @@
     {
       "model": "qwen2.5-1.5b",
       "arm": "bnb_nf4",
+      "reference_arm": "fp16",
       "source": "results/raw/qwen2.5-1.5b__bnb_nf4__en_pairs.jsonl",
       "reference": "results/raw/qwen2.5-1.5b__fp16__en_pairs.jsonl",
       "task": "en_pairs",
@@ -1144,5 +1186,7 @@
         "hi": 0.0020003333888981567
       }
     }
-  ]
+  ],
+  "flores_seeds": [],
+  "pairs_seeds": []
 }

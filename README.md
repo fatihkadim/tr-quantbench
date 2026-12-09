@@ -54,15 +54,20 @@ uv run python -m scripts.summarize               # bootstrap GA'lı özet tablol
 
 Tekrar üretilebilirlik denetimi için ölçümler `--suffix __rerun` ile yeniden çalıştırılıp `uv run python -m scripts.compare_runs results/raw --suffix __rerun` ile öğe öğe karşılaştırılabilir.
 
-`--arm` için `fp16`, `bnb_int8`, `bnb_nf4`; `--task` için `flores_bpb`, `tr_pairs` (Türkçe minimal çiftler), `en_pairs` (İngilizce kontrol çiftleri) kullanılabilir. Her çalıştırma `results/raw/` altına cümle bazlı bir JSONL ve paket sürümleri, GPU, model revizyonu, nicemleme ayarları ve veri hash'lerini içeren bir `.meta.json` yazar. `scripts.summarize` bu dosyalardan `results/tables/` altına özet tabloları üretir. `make` kuruluysa aynı komutlar [`Makefile`](Makefile) hedefleriyle de çalıştırılabilir (`make test`, `make data`, `make eval-smoke`).
+`--arm` için `fp16`, `bnb_int8`, `bnb_nf4`; `--task` için `flores_bpb`, `tr_pairs` (Türkçe minimal çiftler), `en_pairs` (İngilizce kontrol çiftleri) kullanılabilir. Her çalıştırma `results/raw/` altına cümle bazlı bir JSONL ve paket sürümleri, GPU, model revizyonu, nicemleme ayarları ve veri hash'lerini içeren bir `.meta.json` yazar. `scripts.summarize` bu dosyalardan `results/tables/` altına özet tabloları üretir.
+
+**GPTQ/AWQ kolları** (`gptq_w4`, `awq_w4`) Linux'ta ve BF16 destekli bir GPU'da çalıştırılır; adım adım akış [`notebooks/gptq_awq_colab.ipynb`](notebooks/gptq_awq_colab.ipynb) defterindedir. Kalibrasyon setleri Vikipedi'den `uv run python -m scripts.prepare_calibration --check-tokens` ile üretilir (sürüm ve hash'ler: [`data/calibration/VERSION.md`](data/calibration/VERSION.md)); bir kontrol noktası `scripts.quantize` ile nicemlenip `run_eval --arm gptq_w4 --calib tr --seed 0 --quant-dir DIR` ile değerlendirilir. Bu kollar aynı GPU'da ölçülen BF16 referansıyla (`fp16_colab`) karşılaştırılır.
+
+`make` kuruluysa aynı komutlar [`Makefile`](Makefile) hedefleriyle de çalıştırılabilir (`make test`, `make data`, `make eval-smoke`).
 
 ## Depo yapısı
 
 ```
 configs/     model kimlikleri ve revizyonları, nicemleme kolları, değerlendirme ayarları
-data/        kök sözlüğü, minimal çiftler, FLORES sürüm notu (FLORES metni repoda tutulmaz)
+data/        kök sözlüğü, minimal çiftler, kalibrasyon setleri, FLORES sürüm notu (FLORES metni repoda tutulmaz)
 src/         veri hazırlama, minimal çift üreteci, NLL/BPB değerlendirmesi, bootstrap analizi
 scripts/     komut satırı giriş noktaları
+notebooks/   GPTQ/AWQ için Colab defteri
 tests/       birim testler (ünlü uyumu kuralları, NLL tutarlılığı, analiz metrikleri)
 results/     cümle bazlı sonuçlar, çalıştırma meta verileri ve özet tablolar
 docs/        araştırma protokolü

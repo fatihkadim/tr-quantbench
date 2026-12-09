@@ -5,7 +5,7 @@
 | Kaynak | Kullanım | Lisans | Doğrulama tarihi | Atıf |
 |---|---|---|---|---|
 | FLORES-200 devtest | Paralel test seti | CC-BY-SA 4.0 ([facebookresearch/flores](https://github.com/facebookresearch/flores) README, "Licenses") | 2026-10-08 | NLLB Team ve ark. (2022), *No Language Left Behind: Scaling Human-Centered Machine Translation*, arXiv:2207.04672 |
-| Vikipedi (TR/EN) | Kalibrasyon (planlanan) | _kullanım öncesi doğrulanacak_ | | |
+| Vikipedi (TR/EN), [`wikimedia/wikipedia`](https://huggingface.co/datasets/wikimedia/wikipedia) 2023-11-01 dökümü | GPTQ/AWQ kalibrasyonu; seçilen parçalar `data/calibration/` altında, makale başlığı ve URL'siyle | CC BY-SA 3.0 + GFDL (veri seti kartı). `data/calibration/*.jsonl` bu lisansla paylaşılır (kodun MIT lisansı bu dosyaları kapsamaz) | 2026-10-17 | Wikimedia Foundation, Vikipedi katkıcıları |
 | BLiMP (6 özne-fiil uyumu alt kümesi) | İngilizce kontrol seti | CC-BY 4.0 ([alexwarstadt/blimp](https://github.com/alexwarstadt/blimp) README, "License") | 2026-10-11 | Warstadt ve ark. (2020), *BLiMP: The Benchmark of Linguistic Minimal Pairs for English*, TACL 8 |
 | TR-QuantBench minimal çiftleri | Morfoloji probları | MIT | | Bu çalışma |
 

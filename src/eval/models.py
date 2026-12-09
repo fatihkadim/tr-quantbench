@@ -1,8 +1,10 @@
 """Model ve tokenizer yükleme (configs/models.yaml + configs/arms.yaml).
 
-Desteklenen kollar: `fp16` (referans, `reference_dtype`) ve bitsandbytes kolları (`bnb_int8`,
-`bnb_nf4`). bitsandbytes kollarında nicemlenmeyen katmanlar (gömme, normalizasyon, lm_head)
-referans veri tipinde kalır (DECISIONS.md D-014).
+Desteklenen kollar: `fp16` ve `fp16_colab` (referans, `reference_dtype`), bitsandbytes kolları
+(`bnb_int8`, `bnb_nf4`) ve önceden nicemlenmiş GPTQ/AWQ kontrol noktaları (`gptq_w4`, `awq_w4`;
+`scripts/quantize.py` çıktısı). Tüm kollarda nicemlenmeyen katmanlar (gömme, normalizasyon,
+lm_head) referans veri tipinde kalır (DECISIONS.md D-014). GPTQ/AWQ kontrol noktaları GPTQModel ile,
+`arms.yaml`'daki `backend` çekirdeğiyle ve referans veri tipinde yüklenir.
 """
 
 from __future__ import annotations
@@ -26,8 +28,9 @@ def bnb_config(arm_cfg: dict) -> BitsAndBytesConfig:
     raise ValueError(f"Desteklenmeyen bit sayısı: {arm_cfg['bits']}")
 
 
-def load(model_cfg: dict, arm: str, arms_cfg: dict, device: str = "cuda"):
-    """Bir modeli verilen kolda yükler."""
+def load(model_cfg: dict, arm: str, arms_cfg: dict, device: str = "cuda",
+         quant_dir: str | None = None):
+    """Bir modeli verilen kolda yükler; GPTQ/AWQ kollarında `quant_dir` kontrol noktasıdır."""
     arm_cfg = arms_cfg["arms"][arm]
     dtype = DTYPES[arms_cfg["reference_dtype"]]
     kwargs = {"revision": model_cfg["revision"]}
@@ -43,6 +46,14 @@ def load(model_cfg: dict, arm: str, arms_cfg: dict, device: str = "cuda"):
         model = AutoModelForCausalLM.from_pretrained(
             model_cfg["hf_id"], dtype=dtype, quantization_config=bnb_config(arm_cfg),
             device_map={"": device}, **kwargs)
+    elif arm_cfg["method"] in ("gptq", "awq"):
+        if quant_dir is None:
+            raise ValueError(f"'{arm}' kolu için nicemlenmiş model dizini (quant_dir) gerekli")
+        from gptqmodel import BACKEND, GPTQModel
+
+        # Tokenizer yukarıda özgün revizyondan alındı; tokenizasyon referansla aynı kalır.
+        model = GPTQModel.load(quant_dir, backend=BACKEND(arm_cfg["backend"]), device=device,
+                               dtype=dtype).model
     else:
         raise NotImplementedError(f"'{arm}' kolu ({arm_cfg['method']}) yerelde uygulanmadı")
     model.eval()
@@ -62,3 +73,13 @@ def quantization_summary(model) -> dict:
         elif isinstance(mod, torch.nn.Linear):
             counts["linear_unquantized"].append(name)
     return counts
+
+
+def linear_summary(model) -> dict:
+    """Doğrusal katmanların sınıflarına göre sayısı (GPTQ/AWQ kayıtları için)."""
+    from collections import Counter
+
+    classes = Counter(type(m).__name__ for m in model.modules() if "Linear" in type(m).__name__)
+    unquantized = [n for n, m in model.named_modules() if type(m) is torch.nn.Linear]
+    return {"linear_classes": dict(classes), "linear_unquantized": unquantized,
+            "n_linear_unquantized": len(unquantized)}
