@@ -13,6 +13,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 DTYPES = {"bfloat16": torch.bfloat16, "float16": torch.float16, "float32": torch.float32}
+ATTENTION = "sdpa"  # transformers varsayılanı
 
 
 def bnb_config(arm_cfg: dict) -> BitsAndBytesConfig:
@@ -57,7 +58,23 @@ def load(model_cfg: dict, arm: str, arms_cfg: dict, device: str = "cuda",
     else:
         raise NotImplementedError(f"'{arm}' kolu ({arm_cfg['method']}) yerelde uygulanmadı")
     model.eval()
+    check_attention(model)
     return model, tok
+
+
+def check_attention(model) -> None:
+    """Tüm kollar aynı dikkat çekirdeğini kullanmalı: GPTQModel, `flash_attn` kuruluysa
+    kendiliğinden ona geçer ve BF16'daki sayısal fark nicemleme etkisine karışırdı."""
+    impl = model.config._attn_implementation
+    if impl != ATTENTION:
+        raise RuntimeError(f"Dikkat çekirdeği '{impl}', beklenen '{ATTENTION}'")
+
+
+def runtime_summary(model) -> dict:
+    """Kollar arasında aynı olması gereken çalışma ayarları (`.meta.json` için)."""
+    rotary = [b.dtype for n, b in model.named_buffers() if n.endswith("rotary_emb.inv_freq")]
+    return {"attention": model.config._attn_implementation,
+            "rotary_dtype": sorted({str(d) for d in rotary})}
 
 
 def quantization_summary(model) -> dict:

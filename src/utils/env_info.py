@@ -61,7 +61,11 @@ def file_sha256(path: str | Path) -> str:
 
 
 def git_state() -> dict:
-    """Kodun sürümü: commit kimliği ve kaydedilmemiş değişiklik olup olmadığı (git yoksa None)."""
+    """Kodun sürümü: commit kimliği ve kaydedilmemiş değişiklik olup olmadığı (git yoksa None).
+
+    `results/` çıktı klasörüdür, kodun sürümünü etkilemez ve değişiklik sayılmaz (Colab'da
+    `results/raw` Drive'a bağlantıdır).
+    """
     import subprocess
 
     def run(*cmd: str) -> str | None:
@@ -71,7 +75,8 @@ def git_state() -> dict:
         except (OSError, subprocess.CalledProcessError):
             return None
 
-    status = run("status", "--porcelain", "--untracked-files=no")
+    status = run("status", "--porcelain", "--untracked-files=no", "--", ":/",
+                 ":(top,exclude)results")
     return {"commit": run("rev-parse", "HEAD"), "dirty": None if status is None else bool(status)}
 
 

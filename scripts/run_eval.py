@@ -26,7 +26,7 @@ from src.data.tr_minimal_pairs import generate_prototype, read_roots
 from src.eval.arms import arm_label
 from src.eval.bpb import bpb, corpus_bpb
 from src.eval.minimal_pairs import accuracy, score_pairs
-from src.eval.models import linear_summary, load, quantization_summary
+from src.eval.models import linear_summary, load, quantization_summary, runtime_summary
 from src.eval.nll import score_texts
 from src.utils.env_info import collect
 from src.utils.io import read_jsonl, read_yaml, write_jsonl
@@ -150,7 +150,7 @@ def main() -> None:
         quant = {**linear_summary(model), "quant_meta": quant_meta}
     meta = {"args": vars(args), "batch_size": batch_size, "arm_config": arm_cfg,
             "reference_dtype": arms_cfg["reference_dtype"], "quantization": quant,
-            "summary": summary,
+            "runtime": runtime_summary(model), "summary": summary,
             "seconds": round(time.time() - t0, 1), "load_seconds": round(load_seconds, 1),
             "eval_seconds": round(eval_seconds, 1),
             "tokens_per_s": round(n_scored / eval_seconds, 1),

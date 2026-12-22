@@ -7,6 +7,7 @@ import torch
 from transformers import LlamaConfig, LlamaForCausalLM
 
 from src.eval.bpb import bpb, corpus_bpb
+from src.eval.models import check_attention, runtime_summary
 from src.eval.nll import score_ids
 
 
@@ -38,3 +39,11 @@ def test_bpb():
     assert bpb(math.log(2) * 8, 8) == pytest.approx(1.0)
     rows = [{"nll_nat": math.log(2) * 10, "n_bytes": 5}, {"nll_nat": 0.0, "n_bytes": 5}]
     assert corpus_bpb(rows) == pytest.approx(1.0)
+
+
+def test_attention_check(tiny_model):
+    check_attention(tiny_model)
+    assert runtime_summary(tiny_model) == {"attention": "sdpa", "rotary_dtype": ["torch.float32"]}
+    eager = LlamaForCausalLM._from_config(tiny_model.config, attn_implementation="eager")
+    with pytest.raises(RuntimeError):
+        check_attention(eager)

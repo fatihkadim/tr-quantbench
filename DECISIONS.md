@@ -116,3 +116,12 @@ Protokolden ([`docs/PROTOCOL.md`](docs/PROTOCOL.md)) sapmalar ve protokolün aç
 ### D-018: Sonuçların güncelliği
 - **Karar:** `scripts/run_all.py` bir sonucu, veri dosyaları ile `models.yaml`/`eval.yaml` hash'leri, kolun `arms.yaml`'daki ayarları ve referans veri tipi (kalibrasyonlu kollarda kalibrasyon dosyası da) değişmediyse güncel sayar. `arms.yaml` dosyasının tamamının hash'i artık bu karar için kullanılmaz (her sonuçta yine kayıtlıdır).
 - **Neden:** `arms.yaml`'a GPTQ/AWQ ayarlarının eklenmesi, ayarları değişmeyen fp16 ve bitsandbytes ölçümlerini eskimiş gösteriyordu. Mevcut 26 sonucun hepsi yeni kurala göre günceldir.
+
+## 2026-12-22
+
+### D-019: Colab çalıştırması öncesi denetim
+- **Dikkat çekirdeği:** Tüm kollar `sdpa` ile değerlendirilir; `src/eval/models.py` yüklemeden sonra bunu denetler, farklıysa durur. Kullanılan çekirdek ve konum kodlamasının veri tipi `.meta.json`'a (`runtime`) yazılır. Neden: GPTQModel, `flash_attn` kurulu bir ortamda kendiliğinden ona geçer; BF16'daki sayısal fark nicemleme etkisine karışırdı.
+- **GPU türü:** Defter ilk oturumun GPU'sunu Drive'a kaydeder ve sonraki oturumlarda farklı bir GPU verilirse durur. Neden: referans ve kollar aynı donanımda ölçülmelidir (D-017).
+- **Kod sürümü kaydı:** `git_state`, çıktı klasörü olan `results/`'taki farkları kaydedilmemiş kod değişikliği saymaz (Colab'da `results/raw` Drive'a bağlantıdır).
+- **Sürdürme:** Yeniden bağlanınca Drive'daki sonuçların üzerine yazılmaz; kopyalama kabuk sürümünden bağımsızdır.
+- **Etki:** Mevcut sonuçlar ve ölçüm yöntemi değişmedi.
