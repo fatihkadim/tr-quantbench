@@ -125,3 +125,10 @@ Protokolden ([`docs/PROTOCOL.md`](docs/PROTOCOL.md)) sapmalar ve protokolün aç
 - **Kod sürümü kaydı:** `git_state`, çıktı klasörü olan `results/`'taki farkları kaydedilmemiş kod değişikliği saymaz (Colab'da `results/raw` Drive'a bağlantıdır).
 - **Sürdürme:** Yeniden bağlanınca Drive'daki sonuçların üzerine yazılmaz; kopyalama kabuk sürümünden bağımsızdır.
 - **Etki:** Mevcut sonuçlar ve ölçüm yöntemi değişmedi.
+
+## 2026-12-26
+
+### D-020: Colab'da yardımcı paketlerin sabitlenmesi
+- **Karar:** GPTQModel'in yardımcı paketleri de defterde sabittir (`EXTRA_PACKAGES`: `tokenicer` 0.0.14, `defuser` 0.0.28, `logbar` 0.4.14, `device-smi` 0.5.7, `pypcre` 0.6.2, `torchao` 0.18.0 vb.) ve proje ortamına açıkça (`--python`) kurulur.
+- **Neden:** GPTQModel 7.6.0 bu paketlere üst sürüm sınırı koymuyor; Aralık 2026'daki `tokenicer` 0.1.14 ile içe aktarılamadı. Hedef ortam belirtilmeyince Colab'da `uv pip` sistem Python'una kuruyordu.
+- **Etki:** Sürümler, 2026-10-17 itibarıyla çözülen kümedir; `pypcre` dışındakiler D-015'teki yerel denemeyle aynıdır. GPTQModel, transformers, torch ve nicemleme ayarları değişmedi.
