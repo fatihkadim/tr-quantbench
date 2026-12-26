@@ -86,6 +86,8 @@ def main() -> None:
     ap.add_argument("--calib", choices=["en", "tr", "mix"], help="kalibrasyonlu kollar için")
     ap.add_argument("--seed", type=int, help="kalibrasyon tohumu")
     ap.add_argument("--quant-dir", help="nicemlenmiş kontrol noktası (scripts/quantize.py çıktısı)")
+    ap.add_argument("--no-weight-cache", action="store_true",
+                    help="GPTQ/AWQ ağırlıklarını her cümlede yeniden aç (yavaş; yalnızca denetim)")
     args = ap.parse_args()
 
     models_cfg, arms_cfg, eval_cfg = (read_yaml(p) for p in CONFIGS)
@@ -106,7 +108,8 @@ def main() -> None:
     import torch
 
     t0 = time.time()
-    model, tok = load(model_cfg, args.arm, arms_cfg, quant_dir=args.quant_dir)
+    model, tok = load(model_cfg, args.arm, arms_cfg, quant_dir=args.quant_dir,
+                      weight_cache=not args.no_weight_cache)
     load_seconds = time.time() - t0
     torch.cuda.synchronize()
     t1 = time.time()

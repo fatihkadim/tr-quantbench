@@ -1,13 +1,19 @@
 """NLL hesabı: dolgu sonucu değiştirmemeli (PROTOCOL §7.3)."""
 
 import math
+from types import SimpleNamespace
 
 import pytest
 import torch
 from transformers import LlamaConfig, LlamaForCausalLM
 
 from src.eval.bpb import bpb, corpus_bpb
-from src.eval.models import check_attention, runtime_summary
+from src.eval.models import (
+    _awq_cached_forward,
+    cache_weights,
+    check_attention,
+    runtime_summary,
+)
 from src.eval.nll import score_ids
 
 
@@ -47,3 +53,24 @@ def test_attention_check(tiny_model):
     eager = LlamaForCausalLM._from_config(tiny_model.config, attn_implementation="eager")
     with pytest.raises(RuntimeError):
         check_attention(eager)
+
+
+def test_weight_cache_requires_quantized_layers(tiny_model):
+    with pytest.raises(RuntimeError):
+        cache_weights(tiny_model)
+
+
+@pytest.mark.parametrize("bias", [False, True])
+def test_awq_cached_forward_matches_library_formula(bias):
+    """Önbellekli AWQ geçişi, kütüphanenin `x @ W + b` hesabıyla birebir aynı olmalı."""
+    torch.manual_seed(0)
+    layer = SimpleNamespace(out_features=24, bias=torch.randn(24, dtype=torch.bfloat16)
+                            if bias else None)
+    weight = torch.randn(16, 24, dtype=torch.bfloat16)
+    x = torch.randn(2, 5, 16, dtype=torch.bfloat16)
+    expected = torch.matmul(x.reshape(-1, 16), weight)
+    if bias:
+        expected = expected + layer.bias
+    assert torch.equal(_awq_cached_forward(layer, weight, x), expected.reshape(2, 5, 24))
+    with pytest.raises(TypeError):
+        _awq_cached_forward(layer, weight, x.float())

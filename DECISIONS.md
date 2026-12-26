@@ -132,3 +132,9 @@ Protokolden ([`docs/PROTOCOL.md`](docs/PROTOCOL.md)) sapmalar ve protokolün aç
 - **Karar:** GPTQModel'in yardımcı paketleri de defterde sabittir (`EXTRA_PACKAGES`: `tokenicer` 0.0.14, `defuser` 0.0.28, `logbar` 0.4.14, `device-smi` 0.5.7, `pypcre` 0.6.2, `torchao` 0.18.0 vb.) ve proje ortamına açıkça (`--python`) kurulur.
 - **Neden:** GPTQModel 7.6.0 bu paketlere üst sürüm sınırı koymuyor; Aralık 2026'daki `tokenicer` 0.1.14 ile içe aktarılamadı. Hedef ortam belirtilmeyince Colab'da `uv pip` sistem Python'una kuruyordu.
 - **Etki:** Sürümler, 2026-10-17 itibarıyla çözülen kümedir; `pypcre` dışındakiler D-015'teki yerel denemeyle aynıdır. GPTQModel, transformers, torch ve nicemleme ayarları değişmedi.
+
+### D-021: GPTQ/AWQ değerlendirmesinde ağırlık önbelleği
+- **Karar:** GPTQ ve AWQ kollarında 4 bitlik ağırlıklar model yüklendikten sonra bir kez BF16'ya açılır ve bellekte tutulur (`src/eval/models.py: cache_weights`). GPTQ'da kütüphanenin kendi önbelleği (`enable_weight_cache`) kullanılır; AWQ çekirdeğinde önbellek olmadığı için ağırlık kütüphanenin kendi fonksiyonuyla (`dequantize_gemm`) açılıp aynı matris çarpımında kullanılır.
+- **Neden:** GPTQModel'in PyTorch çekirdekleri aynı ağırlıkları her cümlede yeniden açıyor. Colab L4'te AWQ cümle başına 0.61 sn sürdü; tam çalıştırma tahmini 87 saatti, bunun 76'sı AWQ.
+- **Denetim:** Defterdeki duman testi, aynı öğeleri önbelleksiz de (`--no-weight-cache`) ölçer ve sonuçları öğe öğe karşılaştırır; tek bir fark varsa durur.
+- **Etki:** Nicemleme, ağırlıklar ve ölçüm tanımları değişmedi. `fp16`, `bnb_int8` ve `bnb_nf4` sonuçları bu kodu kullanmaz ve geçerliliğini korur; GPTQ/AWQ'nun tam ölçümü bu karardan önce yapılmamıştı. GPTQ/AWQ'nun yan veri olan VRAM ve token/s değerleri açılmış ağırlıkları yansıtır, 4 bitlik modelin bellek kazancını göstermez.

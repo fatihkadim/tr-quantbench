@@ -4,10 +4,13 @@ Desteklenen kollar: `fp16` ve `fp16_colab` (referans, `reference_dtype`), bitsan
 (`bnb_int8`, `bnb_nf4`) ve önceden nicemlenmiş GPTQ/AWQ kontrol noktaları (`gptq_w4`, `awq_w4`;
 `scripts/quantize.py` çıktısı). Tüm kollarda nicemlenmeyen katmanlar (gömme, normalizasyon,
 lm_head) referans veri tipinde kalır (DECISIONS.md D-014). GPTQ/AWQ kontrol noktaları GPTQModel ile,
-`arms.yaml`'daki `backend` çekirdeğiyle ve referans veri tipinde yüklenir.
+`arms.yaml`'daki `backend` çekirdeğiyle ve referans veri tipinde yüklenir; açılan ağırlıklar
+bellekte tutulur (`cache_weights`, D-021).
 """
 
 from __future__ import annotations
+
+from functools import partial
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -30,8 +33,11 @@ def bnb_config(arm_cfg: dict) -> BitsAndBytesConfig:
 
 
 def load(model_cfg: dict, arm: str, arms_cfg: dict, device: str = "cuda",
-         quant_dir: str | None = None):
-    """Bir modeli verilen kolda yükler; GPTQ/AWQ kollarında `quant_dir` kontrol noktasıdır."""
+         quant_dir: str | None = None, weight_cache: bool = True):
+    """Bir modeli verilen kolda yükler; GPTQ/AWQ kollarında `quant_dir` kontrol noktasıdır.
+
+    `weight_cache=False` yalnızca önbelleğin sonucu değiştirmediğini denetlemek içindir.
+    """
     arm_cfg = arms_cfg["arms"][arm]
     dtype = DTYPES[arms_cfg["reference_dtype"]]
     kwargs = {"revision": model_cfg["revision"]}
@@ -55,11 +61,55 @@ def load(model_cfg: dict, arm: str, arms_cfg: dict, device: str = "cuda",
         # Tokenizer yukarıda özgün revizyondan alındı; tokenizasyon referansla aynı kalır.
         model = GPTQModel.load(quant_dir, backend=BACKEND(arm_cfg["backend"]), device=device,
                                dtype=dtype).model
+        if weight_cache:
+            cache_weights(model)
     else:
         raise NotImplementedError(f"'{arm}' kolu ({arm_cfg['method']}) yerelde uygulanmadı")
     model.eval()
     check_attention(model)
     return model, tok
+
+
+def cache_weights(model) -> int:
+    """GPTQ/AWQ katmanlarının açılmış ağırlıklarını bellekte tutar; katman sayısını döndürür.
+
+    GPTQModel'in PyTorch çekirdekleri 4 bitlik ağırlıkları her ileri geçişte yeniden açar.
+    Ağırlıklar değişmediği için bir kez açmak sonucu değiştirmez, yalnızca hızlandırır
+    (DECISIONS.md D-021).
+    """
+    n = 0
+    for mod in model.modules():
+        kind = type(mod).__name__
+        if kind == "TorchLinear":  # GPTQ: kütüphanenin kendi önbelleği
+            mod.enable_weight_cache()
+        elif kind == "AwqTorchLinear":  # AWQ: kütüphanede önbellek yok
+            mod.forward = partial(_awq_cached_forward, mod, _awq_weight(mod))
+        else:
+            continue
+        n += 1
+    if n == 0:
+        raise RuntimeError("Önbelleğe alınacak GPTQ/AWQ katmanı bulunamadı")
+    return n
+
+
+def _awq_weight(mod) -> torch.Tensor:
+    """`AwqTorchLinear.forward`'ın her çağrıda açtığı ağırlık (aynı kütüphane fonksiyonuyla)."""
+    from gptqmodel.quantization.awq.utils.packing_utils import dequantize_gemm
+
+    if mod.adapter:
+        raise NotImplementedError("Önbellek, adaptörlü AWQ katmanını desteklemiyor")
+    return dequantize_gemm(qweight=mod.qweight, qzeros=mod.qzeros, scales=mod.scales,
+                           bits=mod.bits, group_size=mod.group_size).contiguous()
+
+
+def _awq_cached_forward(mod, weight: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
+    """`AwqTorchLinear.forward`'ın hazır ağırlıkla yapılan aynı hesabı."""
+    if x.dtype != weight.dtype:
+        raise TypeError(f"Girdi {x.dtype}, ağırlık {weight.dtype}")
+    out = torch.matmul(x.reshape(-1, x.shape[-1]).contiguous(), weight)
+    if mod.bias is not None:
+        out = out + mod.bias
+    return out.reshape(x.shape[:-1] + (mod.out_features,))
 
 
 def check_attention(model) -> None:
